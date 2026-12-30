@@ -282,11 +282,12 @@ class VideoDownloader:
                         continue
                     break
 
-            # Pass 2: if Facebook login/parse error and user logged into Facebook in Electron in-app browser, retry with cookies
+            # Pass 2: if Facebook login/parse error and we have cookies (Electron bridge or saved Python session), retry with cookies
             low_err = last_raw_err.lower()
             if fb_watch_alt is not None and (
                 "cannot parse data" in low_err or "login" in low_err or "registered users" in low_err
             ):
+                cookie_path_to_use: Path | None = None
                 cookies_txt = _fetch_electron_facebook_cookies_netscape()
                 if cookies_txt:
                     with tempfile.NamedTemporaryFile(
@@ -298,6 +299,18 @@ class VideoDownloader:
                     ) as fh:
                         fh.write(cookies_txt)
                         tmp_cookie_file = Path(fh.name)
+                    cookie_path_to_use = tmp_cookie_file
+                else:
+                    try:
+                        from app.modules.studio import fb_python_bridge
+
+                        saved_path = fb_python_bridge.get_saved_cookies_netscape_path()
+                        if saved_path is not None and saved_path.is_file():
+                            cookie_path_to_use = saved_path
+                    except Exception:
+                        cookie_path_to_use = None
+
+                if cookie_path_to_use is not None:
                     try:
                         return self._run_ytdlp_once(
                             yt_dlp,
@@ -305,7 +318,7 @@ class VideoDownloader:
                             output_dir=output_dir,
                             stem_name=stem_name,
                             progress_hook=_hook,
-                            cookiefile_path=tmp_cookie_file,
+                            cookiefile_path=cookie_path_to_use,
                         )
                     except VideoDownloadCancelledError:
                         raise

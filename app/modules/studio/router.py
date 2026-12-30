@@ -503,3 +503,56 @@ def remove_auto_pipeline_job(
 ) -> Response:
     auto_pipeline.delete_auto_job(db, job_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# --- Facebook Session (Python Edition: Cookie / Browser Import / Playwright) ---
+
+
+@router.get("/fb-session/status")
+def get_python_fb_session_status() -> dict:
+    from app.modules.studio import fb_python_bridge
+
+    return fb_python_bridge.get_fb_session_status()
+
+
+@router.post("/fb-session/cookies")
+def post_python_fb_session_cookies(payload: dict) -> dict:
+    from fastapi import HTTPException
+    from app.modules.studio import fb_python_bridge
+
+    raw = str((payload or {}).get("cookies_text") or "").strip()
+    try:
+        return fb_python_bridge.save_cookies_from_text(raw, source="cookies_import")
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.post("/fb-session/import-browser")
+def post_python_fb_session_import_browser(payload: dict | None = None) -> dict:
+    from fastapi import HTTPException
+    from app.modules.studio import fb_python_bridge
+
+    browser = str((payload or {}).get("browser") or "auto").strip().lower()
+    try:
+        return fb_python_bridge.import_cookies_from_local_browser(browser)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.post("/fb-session/login")
+async def post_python_fb_session_login() -> dict:
+    import asyncio
+    from fastapi import HTTPException
+    from app.modules.studio import fb_python_bridge
+
+    try:
+        return await asyncio.to_thread(fb_python_bridge.open_playwright_fb_login, 180)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.delete("/fb-session")
+def delete_python_fb_session() -> dict:
+    from app.modules.studio import fb_python_bridge
+
+    return fb_python_bridge.clear_fb_session()

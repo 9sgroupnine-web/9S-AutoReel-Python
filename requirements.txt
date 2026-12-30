@@ -17,4 +17,5 @@ faster-whisper>=1.1.0,<2.0.0
 rembg>=2.0.59,<3.0.0
 onnxruntime>=1.18.0,<2.0.0
 openpyxl>=3.1.2,<4.0.0
+playwright>=1.48.0,<2.0.0
 pytest>=8.3.0,<9.0.0
