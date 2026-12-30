@@ -17,6 +17,9 @@ if [ ! -x ".venv/bin/python" ]; then
   echo "[2/3] Dang cai dat thu vien Python..."
   .venv/bin/python -m pip install --upgrade pip
   .venv/bin/pip install -r requirements.txt
+elif ! .venv/bin/python -c "import fastapi, uvicorn, sqlalchemy, alembic, playwright" >/dev/null 2>&1; then
+  echo "[2/3] Dang cap nhat thu vien Python (bao gom playwright)..."
+  .venv/bin/pip install -r requirements.txt
 fi
 
 if [ ! -f ".env" ] && [ -f ".env.example" ]; then

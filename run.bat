@@ -28,7 +28,7 @@ where ffmpeg >nul 2>nul
 if errorlevel 1 echo [CANH BAO] Khong tim thay ffmpeg trong PATH. Chay: winget install Gyan.FFmpeg
 
 if not exist ".venv\Scripts\python.exe" goto setup_venv
-".venv\Scripts\python.exe" -c "import fastapi, uvicorn, sqlalchemy, alembic" >nul 2>nul
+".venv\Scripts\python.exe" -c "import fastapi, uvicorn, sqlalchemy, alembic, playwright" >nul 2>nul
 if errorlevel 1 goto install_deps
 goto start_app
 

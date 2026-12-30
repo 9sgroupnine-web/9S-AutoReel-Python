@@ -398,6 +398,9 @@ def open_playwright_fb_login(timeout_seconds: int = 180) -> dict[str, Any]:
         )
     if not _pw_login_lock.acquire(blocking=False):
         raise RuntimeError("Cửa sổ đăng nhập Facebook đang mở — hãy hoàn tất đăng nhập ở cửa sổ đó.")
+    if not _pw_scan_lock.acquire(blocking=False):
+        _pw_login_lock.release()
+        raise RuntimeError("Đang có tác vụ quét bình luận Facebook bằng Playwright — hãy chờ vài giây rồi thử đăng nhập lại.")
 
     try:
         from playwright.sync_api import sync_playwright  # type: ignore[import-untyped]
@@ -437,6 +440,7 @@ def open_playwright_fb_login(timeout_seconds: int = 180) -> dict[str, Any]:
                 except Exception:
                     pass
     finally:
+        _pw_scan_lock.release()
         _pw_login_lock.release()
 
 

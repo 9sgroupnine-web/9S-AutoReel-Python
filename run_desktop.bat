@@ -25,7 +25,7 @@ exit /b 1
 echo [OK] Dang dung Python: %PY_CMD%
 
 if not exist ".venv\Scripts\python.exe" goto setup_venv
-".venv\Scripts\python.exe" -c "import fastapi, uvicorn, sqlalchemy, alembic" >nul 2>nul
+".venv\Scripts\python.exe" -c "import fastapi, uvicorn, sqlalchemy, alembic, playwright" >nul 2>nul
 if errorlevel 1 goto install_deps
 goto check_webview
 
