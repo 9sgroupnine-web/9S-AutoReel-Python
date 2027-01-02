@@ -148,7 +148,7 @@ def test_content_projects_sequential_order_mixed_bulk_delete_and_excel_bundle_ex
         )
         assert [it["id"] for it in r_proj1_after.json()["items"]] == [i2["id"], i1["id"]]
 
-        # 3. Verify Excel export (.xlsx) respects exact order & 14 columns
+        # 3. Verify Excel export (.xlsx) respects exact order & 3 columns
         r_xlsx = client.post(
             "/api/v1/content/export-excel",
             json={
@@ -162,21 +162,20 @@ def test_content_projects_sequential_order_mixed_bulk_delete_and_excel_bundle_ex
         wb = load_workbook(BytesIO(r_xlsx.content))
         ws = wb.active
         assert ws is not None
-        headers = [ws.cell(row=1, column=c).value for c in range(1, 15)]
-        assert headers[0] == "STT"
-        assert headers[1] == "Tên file video"
-        assert headers[4] == "Caption (đã bỏ link cũ)"
-        assert headers[5] == "Link Chương 1 (CMS)"
-        assert headers[6] == "Caption đầy đủ (Caption + Link)"
+        assert ws.max_column == 3
+        headers = [ws.cell(row=1, column=c).value for c in range(1, 4)]
+        assert headers == [
+            "Caption (đã bỏ link cũ)",
+            "Link Chương 1 (CMS)",
+            "Đường dẫn file video",
+        ]
         # Row 2 = i2 (reordered first), Row 3 = i1, Row 4 = s1 (waiting source)
-        assert ws.cell(row=2, column=2).value == "20261210_222222.mp4"
-        assert ws.cell(row=2, column=5).value == "Tình tiết gay cấn"
-        assert ws.cell(row=2, column=6).value == "https://cms.example.com/beta-ch1"
-        assert ws.cell(row=2, column=12).value == "US Romance"
-        assert ws.cell(row=3, column=2).value == "20261210_111111.mp4"
-        assert ws.cell(row=3, column=5).value == "Câu chuyện cực cuốn"
-        assert ws.cell(row=4, column=4).value == "Waiting Source 1"
-        assert ws.cell(row=4, column=2).value in ("", None)
+        assert ws.cell(row=2, column=1).value == "Tình tiết gay cấn"
+        assert ws.cell(row=2, column=2).value == "https://cms.example.com/beta-ch1"
+        assert str(ws.cell(row=2, column=3).value or "").endswith("20261210_222222.mp4")
+        assert ws.cell(row=3, column=1).value == "Câu chuyện cực cuốn"
+        assert str(ws.cell(row=3, column=3).value or "").endswith("20261210_111111.mp4")
+        assert ws.cell(row=4, column=3).value in ("", None)
 
         # 4. Verify Folder Bundle Export (Videos + Excel in 1 folder, 001_ prefix 1-to-1)
         bundle_dir = tmp_path / "exported_bundle"
@@ -204,8 +203,9 @@ def test_content_projects_sequential_order_mixed_bulk_delete_and_excel_bundle_ex
         wb_disk = load_workbook(excel_on_disk)
         ws_disk = wb_disk.active
         assert ws_disk is not None
-        assert ws_disk.cell(row=2, column=2).value == "001_20261210_222222.mp4"
-        assert ws_disk.cell(row=3, column=2).value == "002_20261210_111111.mp4"
+        assert ws_disk.max_column == 3
+        assert str(ws_disk.cell(row=2, column=3).value or "").endswith("001_20261210_222222.mp4")
+        assert str(ws_disk.cell(row=3, column=3).value or "").endswith("002_20261210_111111.mp4")
 
         # 5. Bulk assign project (move i3 into proj2)
         r_assign = client.post(

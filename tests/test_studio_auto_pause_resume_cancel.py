@@ -268,7 +268,10 @@ def test_auto_pipeline_graceful_pause_resume_auto_excel_and_cancel(tmp_path: Pat
         ws = wb.active
         assert ws is not None
         assert ws.max_row == 4  # 1 header + 3 completed videos
-        assert ws.cell(row=2, column=12).value == "Auto Project"
+        assert ws.max_column == 3
+        assert ws.cell(row=1, column=1).value == "Caption (đã bỏ link cũ)"
+        assert ws.cell(row=1, column=2).value == "Link Chương 1 (CMS)"
+        assert ws.cell(row=1, column=3).value == "Đường dẫn file video"
 
         # 4. Also verify download endpoint & bundle export endpoint
         r_dl_xl = client.get(f"/api/v1/studio/jobs/auto-pipeline/{job_id}/export-excel")

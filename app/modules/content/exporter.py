@@ -24,19 +24,8 @@ STATUS_LABELS: dict[str, str] = {
 }
 
 EXCEL_COLUMNS: list[tuple[str, int]] = [
-    ("STT", 7),
-    ("Tên file video", 28),
-    ("Mã file (không đuôi)", 22),
-    ("Tiêu đề / Tên truyện", 34),
     ("Caption (đã bỏ link cũ)", 48),
     ("Link Chương 1 (CMS)", 42),
-    ("Caption đầy đủ (Caption + Link)", 52),
-    ("Link truyện gốc", 36),
-    ("Link Reels gốc", 36),
-    ("Số chap", 10),
-    ("Preset", 20),
-    ("Dự án", 20),
-    ("Trạng thái", 15),
     ("Đường dẫn file video", 46),
 ]
 
@@ -137,25 +126,14 @@ def build_content_excel_workbook(
         ws.column_dimensions[get_column_letter(col_idx)].width = col_width
 
     # Data rows
-    url_cols = {6, 8, 9}
-    wrap_cols = {4, 5, 7, 14}
-    center_cols = {1, 10, 13}
+    url_cols = {2}
+    wrap_cols = {1, 3}
+    center_cols: set[int] = set()
 
     for r_offset, row in enumerate(rows, start=2):
         values = [
-            row.index_number,
-            row.video_filename,
-            row.video_stem,
-            row.title,
             row.clean_caption,
             row.first_chapter_url,
-            row.full_caption,
-            row.source_story_url,
-            row.source_reels_url,
-            row.total_chapters if row.total_chapters is not None else "",
-            row.preset_name,
-            row.project_name,
-            row.status_label,
             row.video_path or "",
         ]
         ws.append(values)
@@ -182,7 +160,6 @@ def build_content_excel_workbook(
         # Estimate comfortable row height for multiline captions
         max_lines = max(
             1,
-            len((row.full_caption or "").splitlines()),
             len((row.clean_caption or "").splitlines()),
         )
         ws.row_dimensions[r_offset].height = min(140, max(22, max_lines * 15 + 6))
